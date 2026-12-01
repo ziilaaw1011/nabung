@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAZILA NABUNG CUY!!!! — Catatan Keuangan & Tabungan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Banner -->
+    <header class="hero-banner">
+      <div class="hero-title-row">
+        <div>
+          <h1 id="appTitle">NAZILA NABUNG CUY!!!!</h1>
+          <p class="hero-subtitle">Catatan keuangan otomatis, rapi per bulan, saldo terakumulasi</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-light" id="btnCloudSync" title="Sinkronkan data antara HP & Laptop">
+            ☁️ <span id="cloudSyncBadge">Cloud Sync</span>
+          </button>
+          <button class="btn btn-light" id="btnSettings" title="Pengaturan Target & Akun">
+            ⚙️ Pengaturan
+          </button>
+          <button class="btn btn-light" id="btnExportMenu" title="Backup & Export Data">
+            💾 Backup / Export
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Last Update</span>
+          <strong class="kpi-value" id="lastUpdateText">-</strong>
+          <span class="kpi-sub" id="activePeriodBadge">Periode: -</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Target Tabungan</span>
+          <strong class="kpi-value" id="targetAmountText">Rp 50.000.000</strong>
+          <button class="link-btn" id="btnQuickEditTarget">Ubah target</button>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Progress Target</span>
+          <strong class="kpi-value" id="progressPercentText">0,00%</strong>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBarFill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-card-highlight">
+          <span class="kpi-label">Total Assets Value</span>
+          <strong class="kpi-total" id="totalAssetsText">Rp 0</strong>
+          <span class="kpi-sub" id="netMonthText">Bulan ini: Rp 0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- End of Month / Tutup Buku Reminder Banner -->
+    <section class="closing-banner hidden" id="closingBanner">
+      <div class="closing-banner-text">
+        <span class="closing-badge">📅 Akhir Bulan</span>
+        <div>
+          <strong id="closingBannerTitle">Sudah tanggal 30/31 nih!</strong>
+          <p id="closingBannerDesc">Kamu bisa tutup buku bulan ini supaya halaman bulan baru bersih, tapi saldo tabungan tetap terakumulasi.</p>
+        </div>
+      </div>
+      <button class="btn btn-warning" id="btnOpenClosingFromBanner">Tutup Buku Sekarang</button>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="main-nav">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="dashboard">📊 Bulan Berjalan</button>
+        <button class="nav-tab" data-tab="history">🗂️ History Tutup Buku <span class="tab-count" id="historyCountBadge">0</span></button>
+        <span id="customBoardTabsContainer" class="custom-board-tabs"></span>
+        <button type="button" class="nav-tab nav-tab-add" id="btnAddCustomBoard" title="Buat dashboard terpisah untuk itung-itungan lain">+ Tambah Dashboard</button>
+      </div>
+      <div class="nav-right">
+        <button class="btn btn-secondary" id="btnOpenTransfer">🔄 Transfer Antar Akun</button>
+        <button class="btn btn-primary-outline" id="btnCloseBook">📕 Tutup Buku Bulan Ini</button>
+      </div>
+    </nav>
+
+    <!-- TAB 1: DASHBOARD (BULAN BERJALAN) -->
+    <main id="tab-dashboard" class="tab-content active">
+      <!-- Accounts Overview -->
+      <section class="accounts-section">
+        <div class="accounts-group">
+          <div class="group-header">
+            <h2>Liquid Assets</h2>
+            <span class="group-total" id="liquidTotalText">Rp 0</span>
+          </div>
+          <div class="accounts-cards" id="liquidAccountsContainer"></div>
+        </div>
+
+        <div class="accounts-group accounts-group-side">
+          <div class="group-header">
+            <h2>Non-Liquid & Ringkasan Bulan Ini</h2>
+          </div>
+          <div class="accounts-cards" id="sideAccountsContainer"></div>
+        </div>
+      </section>
+
+      <!-- Quick Input Forms (Side by Side: Expenditure & Income) -->
+      <section class="forms-grid">
+        <!-- Expenditure Form -->
+        <div class="panel panel-expense">
+          <div class="panel-header">
+            <h3>💸 Catat Pengeluaran (Expenditure)</h3>
+            <span class="auto-date-pill" id="expenseAutoDatePill">Otomatis: Hari ini</span>
+          </div>
+          <form id="expenseForm" class="tx-form">
+            <div class="form-row">
+              <div class="form-field grow">
+                <label for="expDesc">Keterangan</label>
+                <input type="text" id="expDesc" placeholder="cth: bakso malang, grab, parkir..." required />
+              </div>
+              <div class="form-field">
+                <label for="expDate">Tanggal</label>
+                <input type="date" id="expDate" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="expAmount">Nominal (Rp)</label>
+                <input type="text" inputmode="numeric" class="rupiah-input" id="expAmount" placeholder="22.000" required />
+              </div>
+              <div class="form-field">
+                <label for="expAccount">Akun</label>
+                <select id="expAccount" required></select>
+              </div>
+              <div class="form-field">
+                <label for="expCategory">Kategori</label>
+                <select id="expCategory">
+                  <option value="Makan & Jajan">Makan & Jajan</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Belanja">Belanja</option>
+                  <option value="Tagihan & Langganan">Tagihan & Langganan</option>
+                  <option value="Hiburan & Acara">Hiburan & Acara</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-expense full-width">+ Tambah Pengeluaran</button>
+          </form>
+        </div>
+
+        <!-- Income Form -->
+        <div class="panel panel-income">
+          <div class="panel-header">
+            <h3>💰 Catat Pemasukan (Income / Nabung)</h3>
+            <span class="auto-date-pill" id="incomeAutoDatePill">Otomatis: Hari ini</span>
+          </div>
+          <form id="incomeForm" class="tx-form">
+            <div class="form-row">
+              <div class="form-field grow">
+                <label for="incDesc">Keterangan</label>
+                <input type="text" id="incDesc" placeholder="cth: gaji, transfer, bonus, nabung..." required />
+              </div>
+              <div class="form-field">
+                <label for="incDate">Tanggal</label>
+                <input type="date" id="incDate" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="incAmount">Nominal (Rp)</label>
+                <input type="text" inputmode="numeric" class="rupiah-input" id="incAmount" placeholder="500.000" required />
+              </div>
+              <div class="form-field">
+                <label for="incAccount">Masuk ke Akun</label>
+                <select id="incAccount" required></select>
+              </div>
+              <div class="form-field">
+                <label for="incCategory">Kategori</label>
+                <select id="incCategory">
+                  <option value="Gaji / Uang Saku">Gaji / Uang Saku</option>
+                  <option value="Tabungan">Tabungan</option>
+                  <option value="Bonus / Freelance">Bonus / Freelance</option>
+                  <option value="Cashback / Refund">Cashback / Refund</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-income full-width">+ Tambah Pemasukan</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Current Month Transactions -->
+      <section class="panel transactions-panel">
+        <div class="panel-header transactions-header">
+          <div>
+            <h3>📒 Catatan Transaksi Bulan Ini (<span id="currentPeriodLabel">-</span>)</h3>
+            <p class="panel-sub" id="txCountSub">0 transaksi tercatat</p>
+          </div>
+          <div class="filter-bar">
+            <button type="button" class="btn btn-warning btn-sm hidden" id="btnArchivePastMonths" title="Pindahkan transaksi sebelum siklus bulan ini ke History">📚 Arsipkan Bulan Lalu</button>
+            <div class="date-filter-wrap">
+              <input type="date" id="filterDateInput" title="Pilih tanggal transaksi" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btnToggleAllDates" title="Lihat semua transaksi bulan ini atau kembali ke hari ini">📋 Lihat Semua</button>
+            </div>
+            <input type="search" id="searchTxInput" placeholder="Cari keterangan / kategori..." />
+            <select id="filterTypeSelect">
+              <option value="all">Semua Tipe</option>
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+              <option value="transfer">Transfer</option>
+            </select>
+            <select id="filterAccountSelect">
+              <option value="all">Semua Akun</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Tipe</th>
+                <th>Keterangan</th>
+                <th>Kategori</th>
+                <th>Akun</th>
+                <th class="text-right">Nominal</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+          <div class="empty-state hidden" id="txEmptyState">
+            <p>Belum ada transaksi pada tanggal yang dipilih. Yuk catat di atas, atau pilih tanggal lain di kalender! ✨</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: HISTORY TUTUP BUKU -->
+    <main id="tab-history" class="tab-content">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>📈 Perkembangan Tabungan per Bulan</h3>
+            <p class="panel-sub">Total aset terakumulasi dari bulan ke bulan setelah tutup buku</p>
+          </div>
+        </div>
+        <div id="historyChartContainer" class="chart-container"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>🗂️ Arsip Bulan yang Sudah Tutup Buku</h3>
+            <p class="panel-sub">Klik salah satu bulan untuk melihat detail saldo akhir dan daftar transaksinya</p>
+          </div>
+        </div>
+        <div id="historyListContainer" class="history-list"></div>
+        <div class="empty-state hidden" id="historyEmptyState">
+          <p>Belum ada riwayat tutup buku. Nanti kalau sudah tanggal 30/31 dan kamu klik <strong>Tutup Buku Bulan Ini</strong>, arsip bulannya akan muncul di sini!</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 3: CUSTOM DASHBOARD TERPISAH -->
+    <main id="tab-custom" class="tab-content">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 id="customBoardTitle">📌 Dashboard Terpisah</h3>
+            <p class="panel-sub">Catatan terpisah — tidak memengaruhi saldo BCA, SeaBank, atau Total Assets utama</p>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnEditCustomBoard">✏️ Edit Nama/Target</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnDeleteCustomBoard">🗑️ Hapus Dashboard</button>
+          </div>
+        </div>
+
+        <div class="custom-board-kpis">
+          <div class="history-stat-box">
+            <span>Target / Budget</span>
+            <strong id="cbTargetText">Rp 0</strong>
+          </div>
+          <div class="history-stat-box">
+            <span>Total Pemasukan / Dana</span>
+            <strong id="cbIncomeText" style="color:var(--green)">Rp 0</strong>
+          </div>
+          <div class="history-stat-box">
+            <span>Total Pengeluaran</span>
+            <strong id="cbExpenseText" style="color:var(--red)">Rp 0</strong>
+          </div>
+          <div class="history-stat-box">
+            <span>Sisa / Net</span>
+            <strong id="cbNetText">Rp 0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h3>📝 Tambah Catatan</h3>
+        </div>
+        <form id="customBoardItemForm" class="tx-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cbItemType">Tipe</label>
+              <select id="cbItemType">
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukan / Dana</option>
+              </select>
+            </div>
+            <div class="form-field grow">
+              <label for="cbItemDesc">Keterangan</label>
+              <input type="text" id="cbItemDesc" placeholder="cth: kue ultah, kado, dekorasi..." required />
+            </div>
+            <div class="form-field">
+              <label for="cbItemAmount">Nominal (Rp)</label>
+              <input type="text" inputmode="numeric" class="rupiah-input" id="cbItemAmount" placeholder="150.000" required />
+            </div>
+            <div class="form-field">
+              <label for="cbItemDate">Tanggal</label>
+              <input type="date" id="cbItemDate" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">+ Tambah ke Dashboard Ini</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h3>📋 Daftar Catatan</h3>
+          <span class="panel-sub" id="cbItemCountSub">0 catatan</span>
+        </div>
+        <div class="table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Tipe</th>
+                <th>Keterangan</th>
+                <th class="text-right">Nominal</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="cbTableBody"></tbody>
+          </table>
+          <div class="empty-state hidden" id="cbEmptyState">
+            <p>Belum ada catatan di dashboard ini. Yuk tambah di atas!</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT CUSTOM DASHBOARD -->
+  <div class="modal-backdrop hidden" id="customBoardModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="customBoardModalTitle">➕ Buat Dashboard Terpisah</h3>
+        <button class="modal-close" data-close="customBoardModal">&times;</button>
+      </div>
+      <form id="customBoardForm">
+        <div class="modal-body">
+          <p class="modal-info">
+            Cocok buat itung-itungan acara khusus (misal: <strong>Athallah Birthday</strong>, <strong>Liburan</strong>, <strong>Wishlist</strong>) tanpa tercampur ke tabungan utama.
+          </p>
+          <div class="form-field">
+            <label for="cbNameInput">Nama Dashboard</label>
+            <input type="text" id="cbNameInput" placeholder="cth: Athallah Birthday, Liburan..." required />
+          </div>
+          <div class="form-field">
+            <label for="cbTargetInput">Target / Budget (Rp, opsional)</label>
+            <input type="text" inputmode="numeric" class="rupiah-input" id="cbTargetInput" placeholder="500.000" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="customBoardModal">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TUTUP BUKU -->
+  <div class="modal-backdrop hidden" id="closeBookModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📕 Tutup Buku Bulan Ini</h3>
+        <button class="modal-close" data-close="closeBookModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-info">
+          Tutup buku akan mengarsipkan transaksi bulan ini ke <strong>History</strong>, lalu membuka halaman bulan baru yang bersih.
+          <strong>Semua saldo akun &amp; Total Assets Value akan otomatis terbawa (terakumulasi) ke bulan baru.</strong>
+        </p>
+
+        <div class="closing-summary-box" id="closingSummaryBox"></div>
+
+        <div class="form-field">
+          <label for="closingPeriodName">Nama Arsip Periode yang Ditutup</label>
+          <input type="text" id="closingPeriodName" placeholder="cth: Desember 2026" />
+        </div>
+        <div class="form-field">
+          <label for="nextPeriodName">Nama Periode Bulan Baru</label>
+          <input type="text" id="nextPeriodName" placeholder="cth: Januari 2027" />
+        </div>
+        <div class="form-field">
+          <label for="closingNote">Catatan Tutup Buku (Opsional)</label>
+          <input type="text" id="closingNote" placeholder="cth: Bulan ini lumayan hemat!" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="closeBookModal">Batal</button>
+        <button class="btn btn-primary" id="btnConfirmCloseBook">✅ Konfirmasi Tutup Buku</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PENGATURAN AKUN & TARGET -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>⚙️ Pengaturan Target & Saldo Akun</h3>
+        <button class="modal-close" data-close="settingsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-field grow">
+            <label for="setTitle">Judul Dashboard</label>
+            <input type="text" id="setTitle" />
+          </div>
+          <div class="form-field grow">
+            <label for="setTarget">Target Tabungan (Rp)</label>
+            <input type="text" inputmode="numeric" class="rupiah-input" id="setTarget" />
+          </div>
+          <div class="form-field grow">
+            <label for="setPeriodLabel">Nama Periode Aktif</label>
+            <input type="text" id="setPeriodLabel" />
+          </div>
+          <div class="form-field">
+            <label for="setClosingDay">Tgl Gajian / Tutup Buku</label>
+            <input type="number" id="setClosingDay" min="1" max="31" step="1" />
+          </div>
+        </div>
+
+        <div class="section-header-inline">
+          <h4 class="section-mini-title">Daftar Bank / Akun &amp; Saldo Sekarang</h4>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAddAccount">+ Tambah Bank / Akun</button>
+        </div>
+        <p class="modal-info small">
+          Kamu bisa tambah bank/e-wallet, ganti nama &amp; warna, atau langsung sesuaikan <strong>Saldo Sekarang</strong> supaya cocok dengan saldo asli rekening kamu (tanpa menghapus transaksi bulan ini).
+        </p>
+        <div id="settingsAccountsList" class="settings-accounts-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="settingsModal">Tutup</button>
+        <button class="btn btn-primary" id="btnSaveSettings">💾 Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP & EXPORT -->
+  <div class="modal-backdrop hidden" id="exportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💾 Backup, Export &amp; Import Data</h3>
+        <button class="modal-close" data-close="exportModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-info">
+          Data tersimpan otomatis di browser kamu. Supaya makin aman, kamu bisa download backup JSON atau export transaksi ke CSV (bisa dibuka di Excel/Google Sheets).
+        </p>
+        <div class="export-actions">
+          <button class="btn btn-primary full-width" id="btnOpenImportExcel">📥 Import dari Excel / Google Sheets (.csv / Paste)</button>
+          <button class="btn btn-secondary full-width" id="btnExportJSON">⬇️ Download Backup Lengkap (.json)</button>
+          <button class="btn btn-secondary full-width" id="btnExportCSV">📊 Export Transaksi Bulan Ini (.csv)</button>
+          <label class="btn btn-secondary full-width file-upload-btn">
+            ⬆️ Restore / Import Backup (.json)
+            <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+          </label>
+          <button class="btn btn-danger-outline full-width" id="btnResetAll">🗑️ Reset Semua Data ke Awal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSFER ANTAR AKUN -->
+  <div class="modal-backdrop hidden" id="transferModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔄 Transfer Antar Bank / Akun</h3>
+        <button class="modal-close" data-close="transferModal">&times;</button>
+      </div>
+      <form id="transferForm">
+        <div class="modal-body">
+          <p class="modal-info">
+            Pindahkan saldo antar akun (misal dari <strong>BCA</strong> ke <strong>SeaBank</strong>) tanpa dihitung sebagai pengeluaran/pemasukan.
+          </p>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="trFromAccount">Dari Akun</label>
+              <select id="trFromAccount" required></select>
+            </div>
+            <div class="form-field">
+              <label for="trToAccount">Ke Akun</label>
+              <select id="trToAccount" required></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="trAmount">Nominal (Rp)</label>
+              <input type="text" inputmode="numeric" class="rupiah-input" id="trAmount" placeholder="250.000" required />
+            </div>
+            <div class="form-field">
+              <label for="trDate">Tanggal</label>
+              <input type="date" id="trDate" required />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="trDesc">Keterangan (Opsional)</label>
+            <input type="text" id="trDesc" placeholder="cth: Pindah tabungan ke SeaBank" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="transferModal">Batal</button>
+          <button type="submit" class="btn btn-primary">✅ Simpan Transfer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT EXCEL / GOOGLE SHEETS -->
+  <div class="modal-backdrop hidden" id="importExcelModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>📥 Import Data dari Excel / Google Sheets</h3>
+        <button class="modal-close" data-close="importExcelModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-info">
+          Kamu bisa <strong>upload file .csv</strong> (dari Excel / Google Sheets: <em>File → Download → CSV</em>) atau langsung <strong>copy-paste</strong> baris datanya ke kotak di bawah ini.
+        </p>
+
+        <div class="form-row">
+          <label class="btn btn-secondary">
+            📄 Pilih File .CSV
+            <input type="file" id="importCsvFileInput" accept=".csv,.txt,text/csv" hidden />
+          </label>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="importHasHeader" />
+            Baris pertama adalah judul kolom (header)
+          </label>
+        </div>
+
+        <div class="form-field">
+          <label for="importPasteArea">Atau Paste Langsung dari Excel / Google Sheets (Ctrl+V)</label>
+          <textarea id="importPasteArea" rows="5" placeholder="Contoh (copy dari Sheets/Excel):&#10;makrab	Acara	Rp 150,000	BCA&#10;bakso malang	Makan	Rp 22,000	SeaBank"></textarea>
+        </div>
+
+        <div id="importMappingSection" class="hidden">
+          <h4 class="section-mini-title">Cocokkan Kolom &amp; Pengaturan Default</h4>
+          <div class="mapping-grid">
+            <div class="form-field">
+              <label for="mapDescCol">Kolom Keterangan</label>
+              <select id="mapDescCol"></select>
+            </div>
+            <div class="form-field">
+              <label for="mapAmountCol">Kolom Nominal</label>
+              <select id="mapAmountCol"></select>
+            </div>
+            <div class="form-field">
+              <label for="mapDateCol">Kolom Tanggal</label>
+              <select id="mapDateCol"></select>
+            </div>
+            <div class="form-field">
+              <label for="mapAccountCol">Kolom Akun/Bank</label>
+              <select id="mapAccountCol"></select>
+            </div>
+            <div class="form-field">
+              <label for="mapCategoryCol">Kolom Kategori</label>
+              <select id="mapCategoryCol"></select>
+            </div>
+            <div class="form-field">
+              <label for="mapTypeCol">Kolom Tipe (Masuk/Keluar)</label>
+              <select id="mapTypeCol"></select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:8px;">
+            <div class="form-field">
+              <label for="importDefaultType">Tipe Default (jika kosong)</label>
+              <select id="importDefaultType">
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukan</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="importDefaultAccount">Akun Default (jika tidak cocok)</label>
+              <select id="importDefaultAccount"></select>
+            </div>
+            <div class="form-field">
+              <label for="importDefaultDate">Tanggal Default (jika kosong)</label>
+              <input type="date" id="importDefaultDate" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:8px;">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="importAutoArchivePast" checked />
+              Otomatis pisahkan bulan yang sudah lewat (&lt; tgl 25 bulan lalu) ke <strong>History</strong> per periode
+            </label>
+          </div>
+
+          <div class="import-preview-box">
+            <div class="section-mini-title" id="importPreviewTitle">Preview Data</div>
+            <div class="table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Tipe</th>
+                    <th>Keterangan</th>
+                    <th>Akun</th>
+                    <th class="text-right">Nominal</th>
+                  </tr>
+                </thead>
+                <tbody id="importPreviewBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="importExcelModal">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmImportExcel" disabled>✅ Import Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL HISTORY BULAN -->
+  <div class="modal-backdrop hidden" id="historyDetailModal">
+    <div class="modal-card modal-lg" id="historyDetailCard">
+      <div class="modal-header">
+        <h3 id="historyDetailTitle">Detail Bulan</h3>
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnToggleHistoryExpand" title="Perbesar / Perkecil jendela">⛶ Perbesar</button>
+          <button class="modal-close" data-close="historyDetailModal">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="historyDetailBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="historyDetailModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLOUD SYNC (FIREBASE FIRESTORE) -->
+  <div class="modal-backdrop hidden" id="cloudSyncModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>☁️ Cloud Sync (HP ↔ Laptop)</h3>
+        <button class="modal-close" data-close="cloudSyncModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-status-box" id="cloudSyncStatusBox">
+          Status: <strong>Belum terhubung (masih tersimpan lokal di browser ini)</strong>
+        </div>
+
+        <p class="modal-info">
+          Supaya catatan yang kamu input di <strong>HP</strong> langsung muncul di <strong>Laptop</strong> (dan sebaliknya), hubungkan sekali saja dengan <strong>Firebase Firestore (Gratis)</strong>:
+        </p>
+
+        <ol class="sync-steps">
+          <li>Buka <strong>console.firebase.google.com</strong> → buat project baru (misal <code>nazila-nabung</code>).</li>
+          <li>Masuk ke menu <strong>Build → Firestore Database → Create database</strong> → pilih <strong>Start in test mode</strong>.</li>
+          <li>Buka <strong>Project Settings (⚙️) → Your apps → Web (&lt;/&gt;)</strong> → copy bagian <code>firebaseConfig = { ... }</code> lalu paste di bawah.</li>
+        </ol>
+
+        <div class="form-field">
+          <label for="cloudFirebaseConfig">Paste <code>firebaseConfig</code> di sini</label>
+          <textarea id="cloudFirebaseConfig" rows="5" placeholder='{&#10;  "apiKey": "...",&#10;  "authDomain": "...",&#10;  "projectId": "..."&#10;}'></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="cloudSyncId">Kode Sync Pribadi (pakai kode yang sama di HP &amp; Laptop)</label>
+          <input type="text" id="cloudSyncId" placeholder="cth: nazila-nabung-2026" />
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
+        <button type="button" class="btn btn-danger-outline hidden" id="btnDisconnectCloud">🔌 Putuskan Sync</button>
+        <div style="display:flex; gap:10px; margin-left:auto;">
+          <button type="button" class="btn btn-secondary" data-close="cloudSyncModal">Tutup</button>
+          <button type="button" class="btn btn-primary" id="btnConnectCloud">☁️ Hubungkan &amp; Sync</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

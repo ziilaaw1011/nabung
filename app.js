@@ -2014,6 +2014,17 @@
 
   // ==================== CLOUD SYNC (FIREBASE FIRESTORE) ====================
   const CLOUD_CFG_KEY = 'nazila_cloud_cfg_v1';
+  const DEFAULT_CLOUD_CFG = {
+    config: {
+      apiKey: 'AIzaSyDTmfcIWwFofZKtLSxjB0aFap1dFYtV-vo',
+      authDomain: 'tabungan-nazila.firebaseapp.com',
+      projectId: 'tabungan-nazila',
+      storageBucket: 'tabungan-nazila.firebasestorage.app',
+      messagingSenderId: '222567732115',
+      appId: '1:222567732115:web:d04b9e198120741e244e66'
+    },
+    syncId: 'nabung1011'
+  };
   let cloudDb = null;
   let cloudUnsubscribe = null;
   let cloudSyncId = '';
@@ -2138,7 +2149,7 @@
   }
 
   function initCloudSyncEvents() {
-    const saved = loadCloudCfg();
+    const saved = loadCloudCfg() || DEFAULT_CLOUD_CFG;
     if (saved && saved.config && saved.syncId) {
       document.getElementById('cloudFirebaseConfig').value = JSON.stringify(saved.config, null, 2);
       document.getElementById('cloudSyncId').value = saved.syncId;

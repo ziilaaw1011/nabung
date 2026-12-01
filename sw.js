@@ -1,5 +1,5 @@
-const CACHE_NAME = 'nazila-nabung-v3';
-const ASSETS = ['./', './index.html', './style.css?v=3', './app.js?v=3', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'nazila-nabung-v5';
+const ASSETS = ['./', './index.html', './style.css?v=5', './app.js?v=5', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

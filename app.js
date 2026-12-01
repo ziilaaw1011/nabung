@@ -565,16 +565,21 @@
     listEl.innerHTML = '';
     chartEl.innerHTML = '';
 
+    const sortedHistory = state.history.slice().sort((a, b) =>
+      String(b.closedAt || '').localeCompare(String(a.closedAt || ''))
+    );
+
     const summary = computeSummary();
+    // Newest on the LEFT -> oldest on the RIGHT
     const chartItems = [
-      ...state.history.slice().reverse().map((h) => ({
-        label: h.periodName,
-        value: h.totalAssets
-      })),
       {
         label: `${state.currentPeriod} (Aktif)`,
         value: summary.totalAssets
-      }
+      },
+      ...sortedHistory.map((h) => ({
+        label: h.periodName,
+        value: h.totalAssets
+      }))
     ];
 
     const maxVal = Math.max(1, ...chartItems.map((i) => Math.max(0, i.value)));
@@ -592,42 +597,55 @@
       chartEl.appendChild(col);
     });
 
-    if (state.history.length === 0) {
+    if (sortedHistory.length === 0) {
       emptyEl.classList.remove('hidden');
       return;
     }
     emptyEl.classList.add('hidden');
 
-    state.history.forEach((h) => {
-      const card = document.createElement('div');
-      card.className = 'history-card';
-      card.dataset.historyId = h.id;
-      card.innerHTML = `
-        <div class="history-card-top">
-          <div class="history-card-title">📁 ${escapeHtml(h.periodName)}</div>
-          <div class="history-card-date">Ditutup: ${formatDateDisplay(h.closedAt)}</div>
-        </div>
-        <div class="history-stats">
-          <div class="history-stat-box">
-            <span>Total Assets Akhir</span>
-            <strong style="color:#16a34a">${formatRupiah(h.totalAssets)}</strong>
-          </div>
-          <div class="history-stat-box">
-            <span>Jumlah Transaksi</span>
-            <strong>${h.transactions.length} catatan</strong>
-          </div>
-          <div class="history-stat-box">
-            <span>Pemasukan</span>
-            <strong style="color:#16a34a">+${formatRupiah(h.totalIncome)}</strong>
-          </div>
-          <div class="history-stat-box">
-            <span>Pengeluaran</span>
-            <strong style="color:#dc2626">-${formatRupiah(h.totalExpense)}</strong>
-          </div>
-        </div>
-        ${h.note ? `<div class="acc-sub">📝 ${escapeHtml(h.note)}</div>` : ''}
+    // Group archive items by year (newest year first, newest month on top)
+    const byYear = {};
+    sortedHistory.forEach((h) => {
+      const yearMatch = String(h.closedAt || h.periodName || '').match(/(20\d{2})/);
+      const year = yearMatch ? yearMatch[1] : 'Lainnya';
+      if (!byYear[year]) byYear[year] = [];
+      byYear[year].push(h);
+    });
+
+    const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
+    years.forEach((year, idx) => {
+      const entries = byYear[year];
+      const details = document.createElement('details');
+      details.className = 'history-year-group';
+      if (idx === 0) details.open = true;
+
+      const summaryEl = document.createElement('summary');
+      summaryEl.className = 'history-year-summary';
+      summaryEl.innerHTML = `
+        <span>📅 ${escapeHtml(year)}</span>
+        <span class="history-year-meta">${entries.length} buku <span class="history-year-chevron">▾</span></span>
       `;
-      listEl.appendChild(card);
+      details.appendChild(summaryEl);
+
+      const rowsWrap = document.createElement('div');
+      rowsWrap.className = 'history-year-rows';
+
+      entries.forEach((h) => {
+        const row = document.createElement('div');
+        row.className = 'history-list-row';
+        row.dataset.historyId = h.id;
+        row.innerHTML = `
+          <div class="history-row-left">
+            <div class="history-row-title">📁 ${escapeHtml(h.periodName)}</div>
+            <div class="history-row-sub">Ditutup: ${formatDateDisplay(h.closedAt)} • ${h.transactions.length} catatan${h.note ? ` • ${escapeHtml(h.note)}` : ''}</div>
+          </div>
+          <div class="history-row-right" style="color:var(--muted); font-size:1.1rem;">›</div>
+        `;
+        rowsWrap.appendChild(row);
+      });
+
+      details.appendChild(rowsWrap);
+      listEl.appendChild(details);
     });
   }
 

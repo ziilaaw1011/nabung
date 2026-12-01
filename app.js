@@ -43,6 +43,13 @@
     return `${dayNum} ${monthName} ${y}`;
   }
 
+  function formatTimeDisplay(ts) {
+    if (!ts) return '';
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '';
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
   function formatInputNumber(val, allowNegative = false) {
     const str = String(val ?? '').trim();
     if (!str) return '';
@@ -529,10 +536,11 @@
         amtText = formatRupiah(tx.amount);
       }
 
+      const timeStr = formatTimeDisplay(tx.createdAt);
       tr.innerHTML = `
         <td>
           <div class="date-cell-wrap" title="Klik untuk ubah tanggal">
-            <span class="date-pill-btn">${formatDateDisplay(tx.date)}</span>
+            <span class="date-pill-btn">${formatDateDisplay(tx.date)}${timeStr ? `<span class="tx-time">· ${timeStr}</span>` : ''}</span>
             <input type="date" class="date-hidden-picker" data-edit-date="${tx.id}" value="${tx.date}" />
           </div>
         </td>

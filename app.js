@@ -2103,23 +2103,24 @@
 
       const docRef = cloudDb.collection('nabung_sync').doc(syncId);
       const snap = await docRef.get();
+      const localHasData = state.transactions.length > 0 || state.history.length > 0 || (state.customBoards || []).length > 0;
 
       if (snap.exists) {
         const cloudData = snap.data();
         const cloudSavedAt = cloudData?._savedAt || 0;
         const localSavedAt = state._savedAt || 0;
-        const localHasData = state.transactions.length > 0 || state.history.length > 0 || (state.customBoards || []).length > 0;
+        const cloudHasData = (cloudData?.transactions?.length > 0) || (cloudData?.history?.length > 0) || (cloudData?.customBoards?.length > 0);
 
-        if (cloudSavedAt > localSavedAt || !localHasData) {
+        if (cloudHasData && (cloudSavedAt > localSavedAt || !localHasData)) {
           isApplyingCloudUpdate = true;
           state = { ...createDefaultState(), ...cloudData };
           saveState(true);
           render();
           isApplyingCloudUpdate = false;
-        } else if (localHasData && localSavedAt > cloudSavedAt) {
+        } else if (localHasData && (!cloudHasData || localSavedAt > cloudSavedAt)) {
           await pushStateToCloud();
         }
-      } else {
+      } else if (localHasData) {
         await pushStateToCloud();
       }
 
@@ -2128,6 +2129,9 @@
         if (!liveSnap.exists || liveSnap.metadata.hasPendingWrites) return;
         const cloudData = liveSnap.data();
         if (!cloudData || !Array.isArray(cloudData.accounts)) return;
+        const cloudHasData = (cloudData.transactions?.length > 0) || (cloudData.history?.length > 0) || (cloudData.customBoards?.length > 0);
+        const localHasData = state.transactions.length > 0 || state.history.length > 0 || (state.customBoards || []).length > 0;
+        if (!cloudHasData && localHasData) return;
         if ((cloudData._savedAt || 0) > (state._savedAt || 0)) {
           isApplyingCloudUpdate = true;
           state = { ...createDefaultState(), ...cloudData };
@@ -2143,7 +2147,12 @@
       return true;
     } catch (err) {
       updateCloudStatusUI(false);
-      if (showFeedback) alert(`Gagal terhubung ke Firebase: ${err?.message || err}`);
+      const msg = err?.message || String(err);
+      if (showFeedback) {
+        alert(`Gagal terhubung ke Firebase: ${msg}`);
+      } else {
+        updateCloudStatusUI(false, `(${msg})`);
+      }
       return false;
     }
   }

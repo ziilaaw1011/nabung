@@ -1262,9 +1262,6 @@ textarea:focus {
 }
 
 @media (max-width: 560px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
   .settings-acc-row {
     grid-template-columns: 1fr;
   }

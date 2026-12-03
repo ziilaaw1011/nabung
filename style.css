@@ -1345,6 +1345,29 @@ textarea:focus {
     font-size: 0.78rem;
     font-weight: 500;
   }
+  .transactions-panel .filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+  }
+  .transactions-panel .date-filter-wrap,
+  .transactions-panel .filter-bar input[type="search"],
+  .transactions-panel #btnArchivePastMonths {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .transactions-panel .date-filter-wrap input[type="date"] {
+    flex: 1;
+    min-width: 0;
+  }
+  .transactions-panel .filter-bar input,
+  .transactions-panel .filter-bar select,
+  .transactions-panel .filter-bar .btn {
+    padding: 5px 9px;
+    height: 34px;
+    font-size: 13px !important;
+  }
 }
 
 @media (max-width: 560px) {

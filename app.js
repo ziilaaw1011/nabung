@@ -550,7 +550,7 @@
         <td>${accLabel}</td>
         <td class="text-right ${amtClass}">${amtText}</td>
         <td class="text-center">
-          <button class="btn-icon" data-delete-tx="${tx.id}" title="Hapus transaksi">🗑️</button>
+          <button class="btn-icon" data-edit-tx="${tx.id}" title="Edit atau hapus transaksi">✏️</button>
         </td>
       `;
       tbody.appendChild(tr);
@@ -1066,15 +1066,93 @@
       }
     });
 
-    // Delete transaction
+    // Open Edit/Delete transaction modal
+    let editingTxId = null;
+
+    function openEditTxModal(txId) {
+      const tx = state.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+      editingTxId = txId;
+
+      document.getElementById('editTxDesc').value = tx.desc || '';
+      document.getElementById('editTxDate').value = tx.date || getTodayISO();
+      document.getElementById('editTxAmount').value = formatInputNumber(tx.amount);
+
+      const accSel = document.getElementById('editTxAccount');
+      const fromSel = document.getElementById('editTxFromAccount');
+      const toSel = document.getElementById('editTxToAccount');
+      [accSel, fromSel, toSel].forEach((sel) => {
+        sel.innerHTML = '';
+        state.accounts.forEach((a) => sel.add(new Option(a.name, a.id)));
+      });
+
+      const isTrf = tx.type === 'transfer';
+      document.getElementById('editTxNormalFields').classList.toggle('hidden', isTrf);
+      document.getElementById('editTxTransferFields').classList.toggle('hidden', !isTrf);
+
+      if (isTrf) {
+        fromSel.value = tx.fromAccountId;
+        toSel.value = tx.toAccountId;
+      } else {
+        document.getElementById('editTxType').value = tx.type === 'income' ? 'income' : 'expense';
+        accSel.value = tx.accountId;
+        document.getElementById('editTxCategory').value = tx.category || '';
+      }
+
+      openModal('editTxModal');
+    }
+
     document.getElementById('txTableBody').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-delete-tx]');
-      if (!btn) return;
-      const id = btn.dataset.deleteTx;
-      if (confirm('Hapus transaksi ini?')) {
-        state.transactions = state.transactions.filter((t) => t.id !== id);
+      const btn = e.target.closest('[data-edit-tx]');
+      if (btn) openEditTxModal(btn.dataset.editTx);
+    });
+
+    document.getElementById('editTxForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tx = state.transactions.find((t) => t.id === editingTxId);
+      if (!tx) return;
+
+      const desc = document.getElementById('editTxDesc').value.trim();
+      const date = document.getElementById('editTxDate').value || getTodayISO();
+      const amount = parseInputNumber(document.getElementById('editTxAmount').value);
+      if (!desc || !amount || amount <= 0) {
+        showToast('Isi keterangan dan nominal yang valid ya!');
+        return;
+      }
+
+      tx.desc = desc;
+      tx.date = date;
+      tx.amount = amount;
+
+      if (tx.type === 'transfer') {
+        const fromId = document.getElementById('editTxFromAccount').value;
+        const toId = document.getElementById('editTxToAccount').value;
+        if (fromId === toId) {
+          showToast('Akun asal dan tujuan tidak boleh sama!');
+          return;
+        }
+        tx.fromAccountId = fromId;
+        tx.toAccountId = toId;
+      } else {
+        tx.type = document.getElementById('editTxType').value;
+        tx.accountId = document.getElementById('editTxAccount').value;
+        tx.category = document.getElementById('editTxCategory').value.trim() || 'Lainnya';
+      }
+
+      saveState();
+      render();
+      closeModal('editTxModal');
+      showToast('Transaksi berhasil diperbarui! ✅');
+    });
+
+    document.getElementById('btnDeleteTxInModal').addEventListener('click', () => {
+      if (!editingTxId) return;
+      if (confirm('Yakin mau hapus transaksi ini?')) {
+        state.transactions = state.transactions.filter((t) => t.id !== editingTxId);
+        editingTxId = null;
         saveState();
         render();
+        closeModal('editTxModal');
         showToast('Transaksi dihapus.');
       }
     });

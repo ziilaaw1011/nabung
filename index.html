@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -411,6 +411,68 @@
     </div>
   </div>
 
+  <!-- MODAL: EDIT / HAPUS TRANSAKSI -->
+  <div class="modal-backdrop hidden" id="editTxModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>✏️ Edit Transaksi</h3>
+        <button class="modal-close" data-close="editTxModal">&times;</button>
+      </div>
+      <form id="editTxForm" class="tx-form">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-field grow">
+              <label for="editTxDesc">Keterangan</label>
+              <input type="text" id="editTxDesc" required />
+            </div>
+            <div class="form-field">
+              <label for="editTxDate">Tanggal</label>
+              <input type="date" id="editTxDate" required />
+            </div>
+          </div>
+          <div class="form-row" id="editTxNormalFields">
+            <div class="form-field">
+              <label for="editTxType">Tipe</label>
+              <select id="editTxType">
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukan</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="editTxAccount">Akun</label>
+              <select id="editTxAccount"></select>
+            </div>
+            <div class="form-field">
+              <label for="editTxCategory">Kategori</label>
+              <input type="text" id="editTxCategory" placeholder="cth: Makan & Jajan" />
+            </div>
+          </div>
+          <div class="form-row hidden" id="editTxTransferFields">
+            <div class="form-field">
+              <label for="editTxFromAccount">Dari Akun</label>
+              <select id="editTxFromAccount"></select>
+            </div>
+            <div class="form-field">
+              <label for="editTxToAccount">Ke Akun</label>
+              <select id="editTxToAccount"></select>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="editTxAmount">Nominal (Rp)</label>
+            <input type="text" inputmode="numeric" class="rupiah-input" id="editTxAmount" required />
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger-outline" id="btnDeleteTxInModal">🗑️ Hapus Transaksi</button>
+          <div style="display:flex; gap:10px; margin-left:auto;">
+            <button type="button" class="btn btn-secondary" data-close="editTxModal">Batal</button>
+            <button type="submit" class="btn btn-primary">💾 Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: TUTUP BUKU -->
   <div class="modal-backdrop hidden" id="closeBookModal">
     <div class="modal-card">
@@ -730,7 +792,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=15"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

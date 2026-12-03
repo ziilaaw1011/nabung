@@ -32,6 +32,7 @@ body {
   color: var(--text);
   line-height: 1.5;
   padding: 20px 16px 48px;
+  overflow-x: hidden;
 }
 
 .app-shell {
@@ -1186,6 +1187,19 @@ textarea:focus {
   select,
   textarea {
     font-size: 16px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-card .form-row {
+    flex-direction: column;
+  }
+  .modal-card .form-field {
+    min-width: 0;
+    width: 100%;
+  }
+  .modal-body {
+    padding: 14px 16px;
   }
 }
 

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -111,90 +111,14 @@
         </div>
       </section>
 
-      <!-- Quick Input Forms (Side by Side: Expenditure & Income) -->
-      <section class="forms-grid">
-        <!-- Expenditure Form -->
-        <div class="panel panel-expense">
-          <div class="panel-header">
-            <h3>💸 Catat Pengeluaran (Expenditure)</h3>
-            <span class="auto-date-pill" id="expenseAutoDatePill">Otomatis: Hari ini</span>
-          </div>
-          <form id="expenseForm" class="tx-form">
-            <div class="form-row">
-              <div class="form-field grow">
-                <label for="expDesc">Keterangan</label>
-                <input type="text" id="expDesc" placeholder="cth: bakso malang, grab, parkir..." required />
-              </div>
-              <div class="form-field">
-                <label for="expDate">Tanggal</label>
-                <input type="date" id="expDate" required />
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-field">
-                <label for="expAmount">Nominal (Rp)</label>
-                <input type="text" inputmode="numeric" class="rupiah-input" id="expAmount" placeholder="22.000" required />
-              </div>
-              <div class="form-field">
-                <label for="expAccount">Akun</label>
-                <select id="expAccount" required></select>
-              </div>
-              <div class="form-field">
-                <label for="expCategory">Kategori</label>
-                <select id="expCategory">
-                  <option value="Makan & Jajan">Makan & Jajan</option>
-                  <option value="Transport">Transport</option>
-                  <option value="Belanja">Belanja</option>
-                  <option value="Tagihan & Langganan">Tagihan & Langganan</option>
-                  <option value="Hiburan & Acara">Hiburan & Acara</option>
-                  <option value="Lainnya">Lainnya</option>
-                </select>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-expense full-width">+ Tambah Pengeluaran</button>
-          </form>
-        </div>
-
-        <!-- Income Form -->
-        <div class="panel panel-income">
-          <div class="panel-header">
-            <h3>💰 Catat Pemasukan (Income / Nabung)</h3>
-            <span class="auto-date-pill" id="incomeAutoDatePill">Otomatis: Hari ini</span>
-          </div>
-          <form id="incomeForm" class="tx-form">
-            <div class="form-row">
-              <div class="form-field grow">
-                <label for="incDesc">Keterangan</label>
-                <input type="text" id="incDesc" placeholder="cth: gaji, transfer, bonus, nabung..." required />
-              </div>
-              <div class="form-field">
-                <label for="incDate">Tanggal</label>
-                <input type="date" id="incDate" required />
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="form-field">
-                <label for="incAmount">Nominal (Rp)</label>
-                <input type="text" inputmode="numeric" class="rupiah-input" id="incAmount" placeholder="500.000" required />
-              </div>
-              <div class="form-field">
-                <label for="incAccount">Masuk ke Akun</label>
-                <select id="incAccount" required></select>
-              </div>
-              <div class="form-field">
-                <label for="incCategory">Kategori</label>
-                <select id="incCategory">
-                  <option value="Gaji / Uang Saku">Gaji / Uang Saku</option>
-                  <option value="Tabungan">Tabungan</option>
-                  <option value="Bonus / Freelance">Bonus / Freelance</option>
-                  <option value="Cashback / Refund">Cashback / Refund</option>
-                  <option value="Lainnya">Lainnya</option>
-                </select>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-income full-width">+ Tambah Pemasukan</button>
-          </form>
-        </div>
+      <!-- Quick Action Buttons (Pop-up Forms) -->
+      <section class="quick-actions-grid">
+        <button type="button" class="btn btn-expense btn-lg-action" id="btnOpenExpenseModal">
+          💸 + Tambah Pengeluaran
+        </button>
+        <button type="button" class="btn btn-income btn-lg-action" id="btnOpenIncomeModal">
+          💰 + Tambah Pemasukan
+        </button>
       </section>
 
       <!-- Current Month Transactions -->
@@ -385,6 +309,103 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close="customBoardModal">Batal</button>
           <button type="submit" class="btn btn-primary">💾 Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CATAT PENGELUARAN -->
+  <div class="modal-backdrop hidden" id="expenseModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💸 Catat Pengeluaran (Expenditure)</h3>
+        <button class="modal-close" data-close="expenseModal">&times;</button>
+      </div>
+      <form id="expenseForm" class="tx-form">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-field grow">
+              <label for="expDesc">Keterangan</label>
+              <input type="text" id="expDesc" placeholder="cth: bakso malang, grab, parkir..." required />
+            </div>
+            <div class="form-field">
+              <label for="expDate">Tanggal</label>
+              <input type="date" id="expDate" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="expAmount">Nominal (Rp)</label>
+              <input type="text" inputmode="numeric" class="rupiah-input" id="expAmount" placeholder="22.000" required />
+            </div>
+            <div class="form-field">
+              <label for="expAccount">Akun</label>
+              <select id="expAccount" required></select>
+            </div>
+            <div class="form-field">
+              <label for="expCategory">Kategori</label>
+              <select id="expCategory">
+                <option value="Makan & Jajan">Makan & Jajan</option>
+                <option value="Transport">Transport</option>
+                <option value="Belanja">Belanja</option>
+                <option value="Tagihan & Langganan">Tagihan & Langganan</option>
+                <option value="Hiburan & Acara">Hiburan & Acara</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="expenseModal">Batal</button>
+          <button type="submit" class="btn btn-expense">Simpan Pengeluaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CATAT PEMASUKAN -->
+  <div class="modal-backdrop hidden" id="incomeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💰 Catat Pemasukan (Income / Nabung)</h3>
+        <button class="modal-close" data-close="incomeModal">&times;</button>
+      </div>
+      <form id="incomeForm" class="tx-form">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-field grow">
+              <label for="incDesc">Keterangan</label>
+              <input type="text" id="incDesc" placeholder="cth: gaji, transfer, bonus, nabung..." required />
+            </div>
+            <div class="form-field">
+              <label for="incDate">Tanggal</label>
+              <input type="date" id="incDate" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="incAmount">Nominal (Rp)</label>
+              <input type="text" inputmode="numeric" class="rupiah-input" id="incAmount" placeholder="500.000" required />
+            </div>
+            <div class="form-field">
+              <label for="incAccount">Masuk ke Akun</label>
+              <select id="incAccount" required></select>
+            </div>
+            <div class="form-field">
+              <label for="incCategory">Kategori</label>
+              <select id="incCategory">
+                <option value="Gaji / Uang Saku">Gaji / Uang Saku</option>
+                <option value="Tabungan">Tabungan</option>
+                <option value="Bonus / Freelance">Bonus / Freelance</option>
+                <option value="Cashback / Refund">Cashback / Refund</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="incomeModal">Batal</button>
+          <button type="submit" class="btn btn-income">Simpan Pemasukan</button>
         </div>
       </form>
     </div>
@@ -709,7 +730,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

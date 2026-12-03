@@ -686,7 +686,7 @@
     descEl.value = '';
     amtEl.value = '';
     dateEl.value = getTodayISO();
-    descEl.focus();
+    closeModal(isExp ? 'expenseModal' : 'incomeModal');
 
     showToast(isExp ? 'Pengeluaran berhasil dicatat! 💸' : 'Pemasukan berhasil dicatat! 💰');
   }
@@ -1017,6 +1017,19 @@
 
     // Cloud Sync events
     initCloudSyncEvents();
+
+    // Quick action modal triggers
+    document.getElementById('btnOpenExpenseModal').addEventListener('click', () => {
+      document.getElementById('expDate').value = getTodayISO();
+      openModal('expenseModal');
+      setTimeout(() => document.getElementById('expDesc').focus(), 50);
+    });
+
+    document.getElementById('btnOpenIncomeModal').addEventListener('click', () => {
+      document.getElementById('incDate').value = getTodayISO();
+      openModal('incomeModal');
+      setTimeout(() => document.getElementById('incDesc').focus(), 50);
+    });
 
     // Forms
     document.getElementById('expenseForm').addEventListener('submit', (e) => {
